@@ -1,22 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { AvatarModule } from 'primeng/avatar';
 import { TagModule } from 'primeng/tag';
-import { AuthService } from '../core/auth/auth.service';
-
-export interface AdminAccount {
-  id: string;
-  firstName: string | null;
-  lastName: string | null;
-  locale: string;
-  photoUrl: string | null;
-  profileCompleted: boolean;
-  role: string;
-  status: string;
-}
+import { AccountProfile } from '../core/models/account.model';
+import { AccountService } from '../core/services/account.service';
+import { AuthService } from '../core/services/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -91,8 +81,8 @@ export interface AdminAccount {
               </div>
               <p-tag [value]="account()!.role" severity="info" />
             </div>
-            @if (account()!.photoUrl) {
-              <p-avatar [image]="account()!.photoUrl!" shape="circle" size="large" />
+            @if (photoUrl()) {
+              <p-avatar [image]="photoUrl()!" shape="circle" size="large" />
             } @else {
               <p-avatar icon="pi pi-user" shape="circle" size="large" />
             }
@@ -132,22 +122,25 @@ export interface AdminAccount {
   `]
 })
 export class AdminLayoutComponent implements OnInit {
-  private http = inject(HttpClient);
-  private authService = inject(AuthService);
+  private readonly accountService = inject(AccountService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  account = signal<AdminAccount | null>(null);
+  readonly account = signal<AccountProfile | null>(null);
+  readonly photoUrl = signal<string | null>(null);
 
-  ngOnInit(): void {
-    
-    this.http.get<AdminAccount>('http://localhost:8082/api/v1/accounts/me').subscribe({
-      next: (data) => this.account.set(data),
-      error: () => {
-        // Garde l'affichage par défaut si le service accounts n'est pas encore démarré
-      }
-    });
+  async ngOnInit(): Promise<void> {
+    try {
+      const profile = await this.accountService.getMyProfile();
+      this.account.set(profile);
+      this.photoUrl.set(this.accountService.resolvePhotoUrl(profile.photoUrl));
+    } catch {
+      // Garde l'affichage par défaut si le service accounts n'est pas encore démarré
+    }
   }
 
-  logout(): void {
-    this.authService.logout();
+  async logout(): Promise<void> {
+    await this.authService.logout();
+    await this.router.navigate(['/login']);
   }
 }

@@ -1,7 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
@@ -11,19 +10,7 @@ import { AvatarModule } from 'primeng/avatar';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
-import { AdminAccount } from '../../layout/admin-layout.component';
-import { mapApiErrorMessage } from '../../core/auth/auth.models';
-
-export interface ActiveSessionItem {
-  id: string;
-  clientType: string;
-  platform: string;
-  deviceName: string | null;
-  ipAddress: string | null;
-  createdAt: string;
-  lastUsedAt: string;
-  current: boolean;
-}
+import { ProfileViewModel } from './profile.viewmodel';
 
 @Component({
   selector: 'app-admin-profile',
@@ -41,14 +28,15 @@ export interface ActiveSessionItem {
     TableModule,
     TagModule
   ],
+  providers: [ProfileViewModel],
   template: `
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;">
-        <!-- Carte 1 : Informations personnelles & Photo (accounts :8082) -->
-        <p-card header="Informations du profil" subheader="Service accounts (:8082) & stockage photo MinIO">
+        <!-- Carte 1 : Informations personnelles & Photo (service accounts) -->
+        <p-card header="Informations du profil" subheader="Service accounts & stockage photo MinIO">
           <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-            @if (account()?.photoUrl) {
-              <p-avatar [image]="account()!.photoUrl!" shape="circle" size="xlarge" />
+            @if (vm.resolvePhoto(vm.profile()?.photoUrl)) {
+              <p-avatar [image]="vm.resolvePhoto(vm.profile()?.photoUrl)!" shape="circle" size="xlarge" />
             } @else {
               <p-avatar icon="pi pi-user" shape="circle" size="xlarge" />
             }
@@ -64,37 +52,50 @@ export interface ActiveSessionItem {
                 label="Changer la photo"
                 icon="pi pi-upload"
                 size="small"
-                [loading]="photoLoading()"
+                [loading]="vm.isUploadingPhoto()"
                 (onClick)="fileInput.click()" />
-              @if (account()?.photoUrl) {
+              @if (vm.profile()?.photoUrl) {
                 <p-button
                   label="Supprimer"
                   icon="pi pi-trash"
                   size="small"
                   severity="danger"
                   [outlined]="true"
-                  [loading]="photoLoading()"
-                  (onClick)="deletePhoto()" />
+                  [loading]="vm.isUploadingPhoto()"
+                  (onClick)="vm.deletePhoto()" />
               }
             </div>
           </div>
 
-          <form (ngSubmit)="saveProfile()" style="display: flex; flex-direction: column; gap: 1rem;">
+          <form (ngSubmit)="vm.saveProfile()" style="display: flex; flex-direction: column; gap: 1rem;">
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <label style="font-weight: 600; font-size: 0.88rem;">Prénom</label>
-              <input pInputText type="text" [(ngModel)]="firstName" name="firstName" fluid />
+              <input
+                pInputText
+                type="text"
+                [ngModel]="vm.firstName()"
+                (ngModelChange)="vm.firstName.set($event)"
+                name="firstName"
+                fluid />
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <label style="font-weight: 600; font-size: 0.88rem;">Nom</label>
-              <input pInputText type="text" [(ngModel)]="lastName" name="lastName" fluid />
+              <input
+                pInputText
+                type="text"
+                [ngModel]="vm.lastName()"
+                (ngModelChange)="vm.lastName.set($event)"
+                name="lastName"
+                fluid />
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <label style="font-weight: 600; font-size: 0.88rem;">Langue préférée (Accept-Language)</label>
               <p-select
                 [options]="localeOptions"
-                [(ngModel)]="locale"
+                [ngModel]="vm.locale()"
+                (ngModelChange)="vm.locale.set($event)"
                 name="locale"
                 optionLabel="label"
                 optionValue="value"
@@ -105,17 +106,18 @@ export interface ActiveSessionItem {
               type="submit"
               label="Enregistrer le profil"
               icon="pi pi-check"
-              [loading]="profileSaving()" />
+              [loading]="vm.isSavingProfile()" />
           </form>
         </p-card>
 
-        <!-- Carte 2 : Changement de mot de passe (identity :8081) -->
+        <!-- Carte 2 : Changement de mot de passe (service identity) -->
         <p-card header="Sécurité du mot de passe" subheader="PUT /api/v1/identities/me/password (conserve la session courante)">
-          <form (ngSubmit)="changePassword()" style="display: flex; flex-direction: column; gap: 1rem;">
+          <form (ngSubmit)="vm.changePassword()" style="display: flex; flex-direction: column; gap: 1rem;">
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <label style="font-weight: 600; font-size: 0.88rem;">Mot de passe actuel</label>
               <p-password
-                [(ngModel)]="currentPassword"
+                [ngModel]="vm.currentPassword()"
+                (ngModelChange)="vm.currentPassword.set($event)"
                 name="currentPassword"
                 [feedback]="false"
                 [toggleMask]="true"
@@ -125,7 +127,8 @@ export interface ActiveSessionItem {
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <label style="font-weight: 600; font-size: 0.88rem;">Nouveau mot de passe (8 à 128 caractères)</label>
               <p-password
-                [(ngModel)]="newPassword"
+                [ngModel]="vm.newPassword()"
+                (ngModelChange)="vm.newPassword.set($event)"
                 name="newPassword"
                 [toggleMask]="true"
                 fluid />
@@ -135,26 +138,26 @@ export interface ActiveSessionItem {
               type="submit"
               label="Mettre à jour le mot de passe"
               icon="pi pi-lock"
-              [loading]="passwordSaving()"
-              [disabled]="!currentPassword || newPassword.length < 8 || newPassword.length > 128" />
+              [loading]="vm.isChangingPassword()"
+              [disabled]="!vm.currentPassword() || vm.newPassword().length < 8 || vm.newPassword().length > 128" />
           </form>
         </p-card>
       </div>
 
-      <!-- Carte 3 : Appareils et sessions actives (identity :8081) -->
+      <!-- Carte 3 : Appareils et sessions actives (service identity) -->
       <p-card header="Mes sessions actives" subheader="Liste des appareils connectés à ce compte administrateur">
         <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
           <p-button
-            label="Déconnecter tous les autres appareils"
+            label="Déconnecter tous les appareils (y compris celui-ci)"
             icon="pi pi-shield"
             severity="danger"
             [outlined]="true"
             size="small"
-            [disabled]="sessions().length <= 1"
-            (onClick)="revokeOtherSessions()" />
+            [disabled]="vm.sessions().length === 0"
+            (onClick)="vm.revokeAllSessions()" />
         </div>
 
-        <p-table [value]="sessions()" [loading]="sessionsLoading()" styleClass="p-datatable-sm">
+        <p-table [value]="vm.sessions()" [loading]="vm.isLoadingSessions()" styleClass="p-datatable-sm">
           <ng-template #header>
             <tr>
               <th>Appareil & Plateforme</th>
@@ -194,7 +197,7 @@ export interface ActiveSessionItem {
                     size="small"
                     severity="danger"
                     [outlined]="true"
-                    (onClick)="revokeSession(s.id)" />
+                    (onClick)="vm.revokeSession(s.id)" />
                 }
               </td>
             </tr>
@@ -205,75 +208,32 @@ export interface ActiveSessionItem {
   `
 })
 export class AdminProfileComponent implements OnInit {
-  private http = inject(HttpClient);
-  private messageService = inject(MessageService);
-
-  private readonly ACCOUNTS_ME_API = 'http://localhost:8082/api/v1/accounts/me';
-  private readonly IDENTITY_API = 'http://localhost:8081/api/v1';
-
-  account = signal<AdminAccount | null>(null);
-  firstName = '';
-  lastName = '';
-  locale = 'fr';
-  profileSaving = signal(false);
-  photoLoading = signal(false);
-
-  currentPassword = '';
-  newPassword = '';
-  passwordSaving = signal(false);
-
-  sessions = signal<ActiveSessionItem[]>([]);
-  sessionsLoading = signal(false);
+  readonly vm = inject(ProfileViewModel);
+  private readonly messageService = inject(MessageService);
 
   localeOptions = [
     { label: 'Français (fr)', value: 'fr' },
     { label: 'English (en)', value: 'en' }
   ];
 
-  ngOnInit(): void {
-    this.loadProfile();
-    this.loadSessions();
-  }
+  constructor() {
+    effect(() => {
+      const err = this.vm.errorMessage();
+      if (err) {
+        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: err });
+      }
+    });
 
-  loadProfile(): void {
-    this.http.get<AdminAccount>(this.ACCOUNTS_ME_API).subscribe({
-      next: (data) => {
-        this.account.set(data);
-        this.firstName = data.firstName ?? '';
-        this.lastName = data.lastName ?? '';
-        this.locale = data.locale || 'fr';
+    effect(() => {
+      const ok = this.vm.successMessage();
+      if (ok) {
+        this.messageService.add({ severity: 'success', summary: 'Succès', detail: ok });
       }
     });
   }
 
-  saveProfile(): void {
-    this.profileSaving.set(true);
-    this.http
-      .patch<AdminAccount>(this.ACCOUNTS_ME_API, {
-        firstName: this.firstName.trim(),
-        lastName: this.lastName.trim(),
-        locale: this.locale
-      })
-      .subscribe({
-        next: (updated) => {
-          this.account.set(updated);
-          localStorage.setItem('lw_locale', updated.locale);
-          this.profileSaving.set(false);
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Profil mis à jour',
-            detail: 'Vos informations personnelles ont été enregistrées.'
-          });
-        },
-        error: (err) => {
-          this.profileSaving.set(false);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Erreur de mise à jour',
-            detail: mapApiErrorMessage(err)
-          });
-        }
-      });
+  ngOnInit(): void {
+    void this.vm.loadAll();
   }
 
   onPhotoSelected(event: Event): void {
@@ -281,138 +241,8 @@ export class AdminProfileComponent implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append('file', file);
-
-    this.photoLoading.set(true);
-    this.http.put<AdminAccount>(`${this.ACCOUNTS_ME_API}/photo`, formData).subscribe({
-      next: (updated) => {
-        this.account.set(updated);
-        this.photoLoading.set(false);
-        input.value = '';
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Photo mise à jour',
-          detail: 'Votre photo de profil a été enregistrée.'
-        });
-      },
-      error: (err) => {
-        this.photoLoading.set(false);
-        input.value = '';
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Échec du téléversement',
-          detail: mapApiErrorMessage(err)
-        });
-      }
-    });
-  }
-
-  deletePhoto(): void {
-    this.photoLoading.set(true);
-    this.http.delete(`${this.ACCOUNTS_ME_API}/photo`).subscribe({
-      next: () => {
-        this.photoLoading.set(false);
-        const current = this.account();
-        if (current) {
-          this.account.set({ ...current, photoUrl: null });
-        }
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Photo supprimée',
-          detail: 'Votre avatar a été retiré.'
-        });
-      },
-      error: (err) => {
-        this.photoLoading.set(false);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Erreur',
-          detail: mapApiErrorMessage(err)
-        });
-      }
-    });
-  }
-
-  changePassword(): void {
-    this.passwordSaving.set(true);
-    this.http
-      .put(`${this.IDENTITY_API}/identities/me/password`, {
-        currentPassword: this.currentPassword,
-        newPassword: this.newPassword
-      })
-      .subscribe({
-        next: () => {
-          this.passwordSaving.set(false);
-          this.currentPassword = '';
-          this.newPassword = '';
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Mot de passe modifié',
-            detail: 'Votre nouveau mot de passe est actif.'
-          });
-        },
-        error: (err) => {
-          this.passwordSaving.set(false);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Échec du changement',
-            detail: mapApiErrorMessage(err)
-          });
-        }
-      });
-  }
-
-  loadSessions(): void {
-    this.sessionsLoading.set(true);
-    this.http.get<ActiveSessionItem[]>(`${this.IDENTITY_API}/sessions`).subscribe({
-      next: (list) => {
-        this.sessions.set(list);
-        this.sessionsLoading.set(false);
-      },
-      error: () => {
-        this.sessionsLoading.set(false);
-      }
-    });
-  }
-
-  revokeSession(sessionId: string): void {
-    this.http.delete(`${this.IDENTITY_API}/sessions/${sessionId}`).subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Session révoquée',
-          detail: 'L\'appareil sélectionné a été déconnecté.'
-        });
-        this.loadSessions();
-      },
-      error: (err) => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Erreur',
-          detail: mapApiErrorMessage(err)
-        });
-      }
-    });
-  }
-
-  revokeOtherSessions(): void {
-    this.http.delete(`${this.IDENTITY_API}/sessions`, { params: { excludeCurrent: 'true' } }).subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Sessions révoquées',
-          detail: 'Tous les autres appareils ont été déconnectés.'
-        });
-        this.loadSessions();
-      },
-      error: (err) => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Erreur',
-          detail: mapApiErrorMessage(err)
-        });
-      }
+    void this.vm.uploadPhoto(file).finally(() => {
+      input.value = '';
     });
   }
 }
