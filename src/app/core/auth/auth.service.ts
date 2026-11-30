@@ -50,6 +50,32 @@ export class AuthService {
     return localStorage.getItem(REFRESH_TOKEN_KEY);
   }
 
+  decodeAccessToken(): { sub?: string } | null {
+    const token = this.getAccessToken();
+    if (!token) {
+      return null;
+    }
+
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) {
+        return null;
+      }
+
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const decoded = decodeURIComponent(
+        Array.from(atob(padded), (character) =>
+          `%${character.charCodeAt(0).toString(16).padStart(2, '0')}`
+        ).join('')
+      );
+
+      return JSON.parse(decoded) as { sub?: string };
+    } catch {
+      return null;
+    }
+  }
+
   isAuthenticated(): boolean {
     return Boolean(this.getAccessToken());
   }
@@ -57,6 +83,10 @@ export class AuthService {
   clearSession(): void {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
+  }
+
+  logout(): void {
+    this.clearSessionAndRedirect();
   }
 
   clearSessionAndRedirect(): void {

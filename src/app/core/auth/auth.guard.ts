@@ -11,6 +11,8 @@ export const authGuard: CanActivateFn = () => {
     : router.createUrlTree(['/login']);
 };
 
+export const adminGuard: CanActivateFn = authGuard;
+
 export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
