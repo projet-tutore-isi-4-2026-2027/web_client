@@ -4,14 +4,17 @@ import { AdminLayoutComponent } from './core/layout/admin-layout.component';
 
 export const routes: Routes = [
   {
+    
     path: 'login',
-    canActivate: [guestGuard],
-    loadComponent: () => import('./features/auth/presentation/pages/login/login.page').then(m => m.LoginComponent)
+    loadComponent: () =>
+      import('./features/auth/presentation/pages/login/login.page').then((m) => m.LoginPage)
   },
   {
     path: 'reset-password',
-    canActivate: [guestGuard],
-    loadComponent: () => import('./features/auth/presentation/pages/reset-password.page').then(m => m.ResetPasswordComponent)
+    loadComponent: () =>
+      import('./features/auth/presentation/pages/reset-password/reset-password.page').then(
+        (m) => m.ResetPasswordPage
+      )
   },
   {
     path: 'admin',

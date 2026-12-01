@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { NormalizedApiError } from '../../../core/errors/error.model';
-import { AuthService } from './auth.service';
+import { NormalizedApiError } from '../../../../../core/errors/error.model';
+import { AuthService } from '../../../application/auth.service';
 
 @Injectable()
 export class LoginViewModel {

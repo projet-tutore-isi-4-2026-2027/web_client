@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { NormalizedApiError } from '../../../core/errors/error.model';
-import { AuthService } from './auth.service';
+import { NormalizedApiError } from '../../../../../core/errors/error.model';
+import { AuthService } from '../../../application/auth.service';
 
 @Injectable()
 export class ResetPasswordViewModel {

@@ -6,11 +6,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
+import { LoginViewModel } from './login.viewmodel';
 import { DialogModule } from 'primeng/dialog';
-import { LoginViewModel } from '../../../application/login.viewmodel';
 
 @Component({
-  selector: 'app-login',
+  selector: 'app-login-page',
   standalone: true,
   imports: [
     CommonModule,
@@ -23,8 +23,8 @@ import { LoginViewModel } from '../../../application/login.viewmodel';
     DialogModule
   ],
   providers: [LoginViewModel],
-  templateUrl: '../components/login.component.html'
+  templateUrl: './login.page.html'
 })
-export class LoginComponent {
+export class LoginPage {
   readonly vm = inject(LoginViewModel);
 }

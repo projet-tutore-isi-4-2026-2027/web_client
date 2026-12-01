@@ -6,10 +6,10 @@ import { CardModule } from 'primeng/card';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
-import { ResetPasswordViewModel } from '../../application/reset-password.viewmodel';
+import { ResetPasswordViewModel } from './reset-password.viewmodel';
 
 @Component({
-  selector: 'app-reset-password',
+  selector: 'app-reset-password-page',
   standalone: true,
   imports: [
     CommonModule,
@@ -21,9 +21,9 @@ import { ResetPasswordViewModel } from '../../application/reset-password.viewmod
     MessageModule
   ],
   providers: [ResetPasswordViewModel],
-  templateUrl: '../components/reset-password.component.html'
+  templateUrl: './reset-password.page.html'
 })
-export class ResetPasswordComponent implements OnInit {
+export class ResetPasswordPage implements OnInit {
   readonly vm = inject(ResetPasswordViewModel);
   private readonly route = inject(ActivatedRoute);
 
