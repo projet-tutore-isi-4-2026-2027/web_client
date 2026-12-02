@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { SuspendIdentityResponse } from '../../ports/identity.model';
+import { SuspendIdentityResponse } from '../../models/identity.model';
 import { IdentityService } from '../../infrastructure/api/identity.service';
 
 @Injectable({ providedIn: 'root' })

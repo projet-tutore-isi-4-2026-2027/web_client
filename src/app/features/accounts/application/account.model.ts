@@ -1,5 +1,5 @@
 import { IdentityStatus, LocaleCode, Role } from '../../auth/application/auth.model';
-import { OffsetPageMeta } from '../../identities/ports/identity.model';
+import { OffsetPageMeta } from '../../identities/models/identity.model';
 
 export interface AccountProfile {
   id: string;

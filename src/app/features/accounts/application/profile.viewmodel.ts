@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AccountProfile } from './account.model';
 import { LocaleCode } from '../../auth/application/auth.model';
 import { NormalizedApiError } from '../../../core/errors/error.model';
-import { SessionItem } from '../../identities/ports/identity.model';
+import { SessionItem } from '../../identities/models/identity.model';
 import { AccountService } from './account.service';
 import { AuthService } from '../../auth/application/auth.service';
 import { IdentityService } from '../../identities/infrastructure/api/identity.service';

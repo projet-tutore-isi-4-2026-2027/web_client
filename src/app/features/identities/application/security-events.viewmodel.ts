@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { NormalizedApiError } from '../../../core/errors/error.model';
-import { AdminSecurityEventsQuery, SecurityEventItem } from '../ports/identity.model';
+import { AdminSecurityEventsQuery, SecurityEventItem } from '../models/identity.model';
 import { IdentityService } from '../infrastructure/api/identity.service';
 
 @Injectable()

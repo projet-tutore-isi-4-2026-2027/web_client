@@ -2,17 +2,39 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
+import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
 import { App } from './app/app';
 import { routes } from './app/app.routes';
+
+const LightWayPreset = definePreset(Aura, {
+  semantic: {
+    primary: {
+      50: '{blue.50}',
+      100: '{blue.100}',
+      200: '{blue.200}',
+      300: '{blue.300}',
+      400: '{blue.400}',
+      500: '{blue.500}',
+      600: '{blue.600}',
+      700: '{blue.700}',
+      800: '{blue.800}',
+      900: '{blue.900}',
+      950: '{blue.950}'
+    }
+  }
+});
 
 bootstrapApplication(App, {
   providers: [
     provideRouter(routes),
     providePrimeNG({
       theme: {
-        preset: Aura
+        preset: LightWayPreset,
+        options: {
+          darkModeSelector: 'none'
+        }
       }
     }),
     MessageService

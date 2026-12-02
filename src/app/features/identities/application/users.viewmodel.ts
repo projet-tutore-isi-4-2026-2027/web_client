@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { AccountListItem, AccountsListQuery } from '../../accounts/application/account.model';
 import { IdentityStatus, Role } from '../../auth/application/auth.model';
 import { NormalizedApiError } from '../../../core/errors/error.model';
-import { AdminIdentityDetail } from '../ports/identity.model';
+import { AdminIdentityDetail } from '../models/identity.model';
 import { AccountService } from '../../accounts/application/account.service';
 import { AuthService } from '../../auth/application/auth.service';
 import { IdentityService } from '../infrastructure/api/identity.service';

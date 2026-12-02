@@ -15,7 +15,7 @@ import {
   SessionListResponse,
   SuspendIdentityRequest,
   SuspendIdentityResponse
-} from '../../ports/identity.model';
+} from '../../models/identity.model';
 
 @Injectable({ providedIn: 'root' })
 export class IdentityService {
