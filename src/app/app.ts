@@ -8,6 +8,6 @@ import { MessageService } from 'primeng/api';
   imports: [RouterOutlet, ToastModule],
   providers: [MessageService],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {}

@@ -1,0 +1,42 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <app-logo [height]="26" />
+        <span class="brand-tag">Admin</span>
+      </div>
+
+      <nav class="nav">
+        @for (item of navigation; track item.link) {
+          <a
+            [routerLink]="item.link"
+            routerLinkActive="active-link"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-item"
+          >
+            <i [class]="item.icon"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="account">
+        <p-avatar icon="pi pi-user" shape="circle" />
+        <div class="account-text">
+          <span class="account-role">{{ role() ?? 'Session' }}</span>
+          <span class="account-id" [title]="userId()">{{ userId() }}</span>
+        </div>
+      </div>
+      <a routerLink="/auth/logout" class="nav-item logout">
+        <i class="pi pi-sign-out"></i>
+        <span>Déconnexion</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

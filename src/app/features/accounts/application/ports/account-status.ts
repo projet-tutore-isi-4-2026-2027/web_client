@@ -1,0 +1,2 @@
+export type AccountStatus =
+  'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'PENDING_DELETION' | 'DELETED';

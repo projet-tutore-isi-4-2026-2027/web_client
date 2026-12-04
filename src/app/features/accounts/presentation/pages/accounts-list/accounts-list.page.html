@@ -1,0 +1,116 @@
+<div class="lw-page">
+  <header class="lw-page-header">
+    <h1>Comptes</h1>
+    <p>Rechercher et consulter les comptes des conducteurs et des administrateurs.</p>
+  </header>
+
+  <p-card>
+    <div class="lw-toolbar">
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="search"
+          (keyup.enter)="filter()"
+          placeholder="Rechercher par nom ou prénom"
+          style="width: 260px"
+        />
+      </p-iconfield>
+      <p-select
+        [options]="statusOptions"
+        [ngModel]="store.query().status"
+        (ngModelChange)="filter({ status: $event })"
+        optionLabel="label"
+        optionValue="value"
+        [style]="{ width: '170px' }"
+      />
+      <p-select
+        [options]="roleOptions"
+        [ngModel]="store.query().role"
+        (ngModelChange)="filter({ role: $event })"
+        optionLabel="label"
+        optionValue="value"
+        [style]="{ width: '190px' }"
+      />
+      <p-select
+        [options]="sortOptions"
+        [ngModel]="store.query().sort"
+        (ngModelChange)="filter({ sort: $event })"
+        optionLabel="label"
+        optionValue="value"
+        [style]="{ width: '190px' }"
+      />
+      <p-button label="Filtrer" severity="secondary" size="small" (onClick)="filter()" />
+    </div>
+
+    @if (store.error(); as error) {
+      <p-message severity="error" size="small" [text]="error" />
+    }
+
+    <p-table
+      [value]="store.items()"
+      [lazy]="true"
+      (onLazyLoad)="onLazyLoad($event)"
+      [paginator]="true"
+      [rows]="store.query().size"
+      [totalRecords]="store.totalItems()"
+      [loading]="store.loading()"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      dataKey="id"
+      size="small"
+      [rowHover]="true"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Identifiant</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Inscription</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-account>
+        <tr>
+          <td style="font-weight: 500">
+            {{
+              account.firstName || account.lastName
+                ? ((account.firstName || '') + ' ' + (account.lastName || '')).trim()
+                : 'Profil non renseigné'
+            }}
+          </td>
+          <td>
+            <a [routerLink]="['/admin/accounts', account.id]"
+              ><code>{{ account.id }}</code></a
+            >
+          </td>
+          <td>
+            <p-tag
+              [value]="account.role === 'ADMIN' ? 'Administrateur' : 'Conducteur'"
+              severity="secondary"
+            />
+          </td>
+          <td>
+            <p-tag
+              [value]="statusLabel(account.status)"
+              [severity]="statusSeverity(account.status)"
+              [styleClass]="account.status === 'DELETED' ? 'lw-tag-unconfirmed' : ''"
+            />
+          </td>
+          <td class="lw-muted">{{ account.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">
+            <div class="lw-state">
+              <app-illustration name="aucun-signalement" [size]="160" />
+              <h2>Aucun compte trouvé</h2>
+              <p class="lw-muted">Modifiez la recherche ou les filtres.</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>

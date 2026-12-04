@@ -1,0 +1,88 @@
+<div class="lw-page lw-page--narrow">
+  <header class="lw-page-header">
+    <h1>Mon profil</h1>
+    <p>Informations personnelles et photo.</p>
+  </header>
+
+  @if (store.error(); as error) {
+    <p-message severity="error" size="small" [text]="error" />
+  }
+  @if (store.success(); as success) {
+    <p-message severity="success" size="small" [text]="success" />
+  }
+
+  <p-card>
+    <div class="photo">
+      @if (store.photoUrl(); as photo) {
+        <p-avatar [image]="photo" shape="circle" size="xlarge" />
+      } @else {
+        <p-avatar icon="pi pi-user" shape="circle" size="xlarge" />
+      }
+      <input
+        #fileInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onPhotoSelected($event)"
+        style="display: none"
+      />
+      <div class="lw-actions">
+        <p-button
+          label="Changer la photo"
+          severity="secondary"
+          size="small"
+          [loading]="store.uploading()"
+          (onClick)="fileInput.click()"
+        />
+        @if (store.profile()?.photoPath) {
+          <p-button
+            label="Supprimer"
+            severity="danger"
+            size="small"
+            [text]="true"
+            [loading]="store.uploading()"
+            (onClick)="store.removePhoto()"
+          />
+        }
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="lw-form">
+      <div class="lw-field">
+        <label for="firstName">Prénom</label>
+        <input pInputText id="firstName" formControlName="firstName" fluid />
+        @if (store.fieldErrors()['firstName']; as error) {
+          <small class="lw-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="lw-field">
+        <label for="lastName">Nom</label>
+        <input pInputText id="lastName" formControlName="lastName" fluid />
+        @if (store.fieldErrors()['lastName']; as error) {
+          <small class="lw-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="lw-field">
+        <label for="locale">Langue préférée</label>
+        <p-select
+          inputId="locale"
+          [options]="localeOptions"
+          formControlName="locale"
+          optionLabel="label"
+          optionValue="value"
+          fluid
+        />
+      </div>
+
+      <div class="lw-actions">
+        <p-button
+          type="submit"
+          label="Enregistrer"
+          [loading]="store.saving()"
+          [disabled]="store.loading()"
+        />
+      </div>
+    </form>
+  </p-card>
+</div>

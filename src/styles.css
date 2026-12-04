@@ -1,1 +1,233 @@
-/* You can add global styles to this file, and also import other style files */
+/* LightWay theme (design document 6.3): neutral interface, one meaning per vivid colour. */
+:root {
+  --lw-bg: #ffffff;
+  --lw-surface: #f4f4f4;
+  --lw-surface-variant: #ececec;
+  --lw-outline: #e3e3e3;
+  --lw-on-surface: #0d0d0d;
+  --lw-on-surface-variant: #5d5d5d;
+  --lw-disabled: #8f8f8f;
+  --lw-sidebar: #f9f9f9;
+
+  /* Single-meaning colours */
+  --lw-caution: #facc15; /* be careful: LOW danger */
+  --lw-slow-down: #f97316; /* slow down: MEDIUM danger */
+  --lw-danger: #dc2626; /* HIGH danger, errors, destructive actions */
+  --lw-critical: #7f1d1d; /* CRITICAL danger */
+  --lw-safe: #16a34a; /* safe, confirmed, success */
+  --lw-guidance: #2563eb; /* guidance, information, links */
+  --lw-prevention: #7c3aed; /* prevention, AI */
+  --lw-unconfirmed: #8f8f8f; /* unconfirmed, inactive, offline (dashed) */
+  /* Text variants with 4.5:1 contrast */
+  --lw-danger-text: #b91c1c;
+  --lw-safe-text: #15803d;
+  --lw-guidance-text: #1d4ed8;
+
+  --lw-radius-tag: 8px;
+  --lw-radius-field: 10px;
+  --lw-radius-card: 14px;
+  --lw-radius-sheet: 24px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lw-bg: #0d0d0d;
+    --lw-surface: #212121;
+    --lw-surface-variant: #2f2f2f;
+    --lw-outline: #3a3a3a;
+    --lw-on-surface: #ececec;
+    --lw-on-surface-variant: #b4b4b4;
+    --lw-sidebar: #171717;
+    --lw-danger-text: #f87171;
+    --lw-safe-text: #4ade80;
+    --lw-guidance-text: #60a5fa;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--lw-bg);
+  color: var(--lw-on-surface);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--lw-guidance-text);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--lw-on-surface-variant);
+}
+
+/* Cards: 1 px outline, no drop shadow */
+.p-card {
+  border: 1px solid var(--lw-outline);
+}
+
+/* ---- Page structure ---- */
+.lw-page {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.lw-page--narrow {
+  max-width: 560px;
+}
+.lw-page-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lw-page-header p {
+  margin: 0.25rem 0 0;
+  color: var(--lw-on-surface-variant);
+}
+
+/* ---- Forms ---- */
+.lw-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.lw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.lw-field label,
+.lw-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.lw-field-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lw-error {
+  color: var(--lw-danger-text);
+  font-size: 0.8125rem;
+}
+.lw-muted {
+  color: var(--lw-on-surface-variant);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.lw-small {
+  font-size: 0.8125rem;
+}
+.lw-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* ---- Authentication pages (centered, ChatGPT-like) ---- */
+.lw-auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--lw-bg);
+}
+.lw-auth-box {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.lw-auth-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.lw-auth-head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lw-auth-foot {
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--lw-on-surface-variant);
+}
+
+/* ---- Empty / state blocks with an illustration ---- */
+.lw-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+}
+.lw-state h2 {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* ---- Key / value list ---- */
+.lw-dl {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+.lw-dl dt {
+  color: var(--lw-on-surface-variant);
+}
+.lw-dl dd {
+  margin: 0;
+}
+
+/* ---- Toolbar ---- */
+.lw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+/* Dashed "unconfirmed" tag (design document 6.3.1) */
+.lw-tag-unconfirmed.p-tag {
+  background: transparent;
+  border: 1px dashed var(--lw-unconfirmed);
+  color: var(--lw-on-surface-variant);
+}
