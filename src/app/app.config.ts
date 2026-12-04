@@ -1,17 +1,15 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { providePrimeNG } from 'primeng/config';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import Aura from '@primeuix/themes/aura';
+import { providePrimeNG } from 'primeng/config';
+import { LightWayPreset } from './core/theme/lightway.preset';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    providePrimeNG({
-      theme: { preset: Aura }
-    }),
-    MessageService
-  ]
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding()),
+    providePrimeNG({ theme: { preset: LightWayPreset, options: { darkModeSelector: 'system' } } }),
+    MessageService,
+  ],
 };

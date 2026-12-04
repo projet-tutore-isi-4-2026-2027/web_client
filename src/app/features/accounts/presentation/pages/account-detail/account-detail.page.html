@@ -1,0 +1,56 @@
+<div class="lw-page">
+  <a routerLink="/admin/accounts" class="lw-small back"><i class="pi pi-arrow-left"></i> Comptes</a>
+
+  @if (store.error(); as error) {
+    <p-message severity="error" size="small" [text]="error" />
+  }
+
+  @if (store.account(); as account) {
+    <header class="lw-page-header head">
+      @if (store.photoUrl(); as photo) {
+        <p-avatar [image]="photo" shape="circle" size="large" />
+      } @else {
+        <p-avatar icon="pi pi-user" shape="circle" size="large" />
+      }
+      <div>
+        <h1>
+          {{
+            account.firstName || account.lastName
+              ? ((account.firstName || '') + ' ' + (account.lastName || '')).trim()
+              : 'Profil non renseigné'
+          }}
+        </h1>
+        <code>{{ account.id }}</code>
+      </div>
+    </header>
+
+    <p-card>
+      <dl class="lw-dl">
+        <dt>Rôle</dt>
+        <dd>
+          <p-tag
+            [value]="account.role === 'ADMIN' ? 'Administrateur' : 'Conducteur'"
+            severity="secondary"
+          />
+        </dd>
+        <dt>Statut</dt>
+        <dd>
+          <p-tag
+            [value]="account.status"
+            [severity]="account.status === 'ACTIVE' ? 'success' : 'secondary'"
+          />
+        </dd>
+        <dt>Langue</dt>
+        <dd>{{ account.locale === 'en' ? 'English' : 'Français' }}</dd>
+        <dt>Profil complété</dt>
+        <dd>{{ account.profileCompleted ? 'Oui' : 'Non' }}</dd>
+        <dt>Créé le</dt>
+        <dd>{{ account.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>Modifié le</dt>
+        <dd>{{ account.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </dl>
+    </p-card>
+  } @else if (store.loading()) {
+    <p-card><p-skeleton height="12rem" /></p-card>
+  }
+</div>

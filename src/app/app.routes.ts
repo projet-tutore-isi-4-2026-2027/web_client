@@ -1,20 +1,13 @@
 import { Routes } from '@angular/router';
-import { adminGuard, guestGuard } from './core/auth/auth.guard';
+import { adminGuard } from './core/auth-session/admin.guard';
 import { AdminLayoutComponent } from './core/layout/admin-layout.component';
 
+/** Each context is loaded on demand; its routes file binds its ports to their adapters. */
 export const routes: Routes = [
   {
-    
-    path: 'login',
-    loadComponent: () =>
-      import('./features/auth/presentation/pages/login/login.page').then((m) => m.LoginPage)
-  },
-  {
-    path: 'reset-password',
-    loadComponent: () =>
-      import('./features/auth/presentation/pages/reset-password/reset-password.page').then(
-        (m) => m.ResetPasswordPage
-      )
+    path: 'auth',
+    loadChildren: () =>
+      import('./features/identity/identity.routes').then((m) => m.IDENTITY_PUBLIC_ROUTES),
   },
   {
     path: 'admin',
@@ -22,19 +15,21 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       {
-        path: 'users',
-        loadComponent: () => import('./features/identities/presentation/pages/users-list.page').then(m => m.UsersListComponent)
+        path: 'accounts',
+        loadChildren: () =>
+          import('./features/accounts/accounts.routes').then((m) => m.ACCOUNTS_ROUTES),
       },
       {
-        path: 'security-events',
-        loadComponent: () => import('./features/identities/presentation/pages/security-events.page').then(m => m.SecurityEventsComponent)
+        path: 'identity',
+        loadChildren: () =>
+          import('./features/identity/identity.routes').then((m) => m.IDENTITY_ADMIN_ROUTES),
       },
-      {
-        path: 'profile',
-        loadComponent: () => import('./features/accounts/presentation/pages/admin-profile.page').then(m => m.AdminProfileComponent)
-      },
-      { path: '', redirectTo: 'users', pathMatch: 'full' }
-    ]
+      { path: 'profile', redirectTo: 'accounts/me', pathMatch: 'full' },
+      { path: '', redirectTo: 'accounts', pathMatch: 'full' },
+    ],
   },
-  { path: '**', redirectTo: 'login' }
+  { path: 'login', redirectTo: 'auth/login', pathMatch: 'full' },
+  // Short address of the reset link (the query parameters, ?token=..., are kept)
+  { path: 'reset-password', redirectTo: 'auth/reset-password', pathMatch: 'full' },
+  { path: '**', redirectTo: 'admin' },
 ];
